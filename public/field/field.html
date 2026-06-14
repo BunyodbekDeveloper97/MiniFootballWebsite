@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no"
+    />
+    <title>Mini Football Tactical</title>
+
+    <link rel="stylesheet" href="./field.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body>
+    <!-- HEADER -->
+    <header class="header">
+      <div class="logo">⚽ STADIUM MODE</div>
+
+      <nav class="nav">
+        <a href="../index.html">Home</a>
+        <a href="../admin/dashboard.html">Admin</a>
+      </nav>
+    </header>
+
+    <!-- STADIUM -->
+    <section class="stadium-wrapper">
+      <div class="stadium" id="field"></div>
+    </section>
+
+    <!-- GROUP A & B -->
+    <section class="groups">
+      <div class="group">
+        <h3>🔴 Group A</h3>
+        <div id="groupA"></div>
+      </div>
+
+      <div class="group">
+        <h3>🔵 Group B</h3>
+        <div id="groupB"></div>
+      </div>
+    </section>
+
+    <!-- BENCH -->
+    <section class="bench">
+      <h3>🪑 Bench Players</h3>
+      <div id="bench"></div>
+    </section>
+
+    <script type="module" src="./field.js"></script>
+  </body>
+</html>

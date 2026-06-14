@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
+    />
+    <title>Suwon Football Admin</title>
+
+    <link rel="stylesheet" href="./dashboard.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body>
+    <header class="header">
+      <div class="logo">⚽ SUWON ADMIN</div>
+      <div class="header-right">
+        <span id="adminEmail">Admin</span>
+        <button id="logoutBtn">Logout</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="top-actions">
+        <button id="exportBtn" class="export-btn">📥 Export PDF</button>
+      </section>
+
+      <section class="stats">
+        <div class="card">
+          <h3 id="totalPlayers">0</h3>
+          <p>Total</p>
+        </div>
+        <div class="card">
+          <h3 id="totalStrikers">0</h3>
+          <p>Strikers</p>
+        </div>
+        <div class="card">
+          <h3 id="totalMidfielders">0</h3>
+          <p>Midfielders</p>
+        </div>
+        <div class="card">
+          <h3 id="totalDefenders">0</h3>
+          <p>Defenders</p>
+        </div>
+        <div class="card">
+          <h3 id="totalGoalkeepers">0</h3>
+          <p>GK</p>
+        </div>
+      </section>
+
+      <section class="search-section">
+        <input id="searchInput" placeholder="Search player..." />
+      </section>
+
+      <section class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Avatar</th>
+              <th>Name</th>
+              <th>Position</th>
+              <th>Age</th>
+              <th>Status</th>
+              <th>Captain</th>
+            </tr>
+          </thead>
+          <tbody id="playersTable"></tbody>
+        </table>
+      </section>
+    </main>
+
+    <div id="playerModal" class="modal">
+      <div class="modal-content">
+        <h2>Player Profile</h2>
+        <div id="modalBody"></div>
+        <button id="closeModal" class="delete-btn">Close</button>
+      </div>
+    </div>
+
+    <!-- PDF LIBRARY (ADD THIS FIRST) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <!-- YOUR DASHBOARD JS -->
+    <script type="module" src="./dashboard.js"></script>
+  </body>
+</html>

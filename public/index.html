@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Suwon Football Federation</title>
+
+    <link rel="stylesheet" href="./style.css" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body>
+    <!-- NAV -->
+    <header class="nav">
+      <div class="nav-left">
+        <img
+          id="logoImg"
+          src="./assets/SuwonFootballLogo1.PNG"
+          alt="Logo"
+          class="logo"
+        />
+      </div>
+
+      <div class="nav-center">Suwon Football Federation</div>
+
+      <div class="nav-right">
+        <button id="themeToggle" class="btn-small">🌙</button>
+      </div>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero">
+      <h1>Football Community</h1>
+      <p>Register your player profile</p>
+    </section>
+
+    <!-- FORM -->
+    <main class="container">
+      <form id="playerForm" class="card">
+        <input id="name" placeholder="Full Name" required />
+        <input id="phone" placeholder="Phone Number" required />
+        <input id="age" type="number" placeholder="Age" required />
+
+        <select id="position" required>
+          <option disabled selected value="">Position Options</option>
+          <option value="goalkeeper">Goalkeeper</option>
+          <option value="defender">Defender</option>
+          <option value="midfielder">Midfielder</option>
+          <option value="striker">Striker</option>
+        </select>
+
+        <textarea id="message" placeholder="About player..."></textarea>
+
+        <button id="submitBtn" class="btn">Register Player</button>
+      </form>
+
+      <div class="go-field-wrapper">
+        <a href="./field/field.html" class="go-field-btn">⚽ Go to Field</a>
+      </div>
+    </main>
+
+    <!-- LOADING -->
+    <div id="loading" class="overlay hidden">
+      <div class="loader"></div>
+    </div>
+
+    <!-- SUCCESS -->
+    <div id="successBox" class="success-box hidden">
+      <div class="success-card">
+        <div class="check">✔</div>
+        <h2>Success!</h2>
+        <p>Player successfully registered</p>
+      </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
