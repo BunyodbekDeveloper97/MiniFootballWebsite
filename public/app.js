@@ -5,6 +5,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-firestore.js";
 
 document.addEventListener("DOMContentLoaded", () => {
+  /* ================= FORM ================= */
   const form = document.getElementById("playerForm");
   const loading = document.getElementById("loading");
   const successBox = document.getElementById("successBox");
@@ -36,9 +37,8 @@ document.addEventListener("DOMContentLoaded", () => {
         name: document.getElementById("name").value.trim(),
         phone: document.getElementById("phone").value.trim(),
         age: Number(document.getElementById("age").value),
-
         position: cleanPosition(document.getElementById("position").value),
-
+        about: document.getElementById("message").value.trim(),
         squadStatus: "bench",
         captain: false,
         avatarURL: "",
@@ -57,72 +57,23 @@ document.addEventListener("DOMContentLoaded", () => {
       submitBtn.disabled = false;
     }
   });
-});
 
-/* ================= DARK / LIGHT MODE (APP.JS ONLY) ================= */
-
-document.addEventListener("DOMContentLoaded", () => {
+  /* ================= DARK / LIGHT MODE ================= */
   const themeBtn = document.getElementById("themeToggle");
 
-  let isLight = localStorage.getItem("theme") === "light";
-
-  function applyTheme() {
-    const body = document.body;
-
-    if (isLight) {
-      body.style.background = "#f5f5f5";
-      body.style.color = "#111";
-
-      // INPUTS
-      document.querySelectorAll("input, textarea, select").forEach((el) => {
-        el.style.background = "#fff";
-        el.style.color = "#111";
-        el.style.border = "1px solid #ccc";
-      });
-
-      // CARDS / FORMS
-      document.querySelectorAll(".card, form").forEach((el) => {
-        el.style.background = "#ffffff";
-        el.style.color = "#111";
-        el.style.boxShadow = "0 2px 10px rgba(0,0,0,0.08)";
-      });
-
-      // HR / LINES FIX
-      document.querySelectorAll("hr").forEach((el) => {
-        el.style.borderColor = "#ddd";
-      });
-    } else {
-      body.style.background = "#06140c";
-      body.style.color = "#fff";
-
-      document.querySelectorAll("input, textarea, select").forEach((el) => {
-        el.style.background = "#0f172a";
-        el.style.color = "#fff";
-        el.style.border = "1px solid rgba(255,255,255,0.2)";
-      });
-
-      document.querySelectorAll(".card, form").forEach((el) => {
-        el.style.background = "#0f172a";
-        el.style.color = "#fff";
-        el.style.boxShadow = "none";
-      });
-
-      document.querySelectorAll("hr").forEach((el) => {
-        el.style.borderColor = "rgba(255,255,255,0.2)";
-      });
-    }
-
-    if (themeBtn) {
-      themeBtn.textContent = isLight ? "🌞" : "🌙";
-    }
-
-    localStorage.setItem("theme", isLight ? "light" : "dark");
+  const savedTheme = localStorage.getItem("theme");
+  if (savedTheme === "light") {
+    document.body.classList.add("light");
   }
 
-  applyTheme();
+  if (themeBtn) {
+    themeBtn.textContent = document.body.classList.contains("light") ? "🌞" : "🌙";
+  }
 
   themeBtn?.addEventListener("click", () => {
-    isLight = !isLight;
-    applyTheme();
+    document.body.classList.toggle("light");
+    const isLight = document.body.classList.contains("light");
+    themeBtn.textContent = isLight ? "🌞" : "🌙";
+    localStorage.setItem("theme", isLight ? "light" : "dark");
   });
 });
