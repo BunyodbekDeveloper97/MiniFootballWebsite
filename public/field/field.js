@@ -45,13 +45,15 @@ function shuffle(arr) {
   return [...arr].sort(() => Math.random() - 0.5);
 }
 
-/* 5 VS 5 STRICT */
+/* 5 VS 5 — respect squadStatus set in the admin dashboard */
 function buildTeams() {
-  const shuffled = shuffle(players);
+  const starters = shuffle(players.filter((p) => p.squadStatus === "starter"));
+  const benchPlayers = players.filter((p) => p.squadStatus !== "starter");
 
-  const groupA = shuffled.slice(0, 5);
-  const groupB = shuffled.slice(5, 10);
-  const bench = shuffled.slice(10);
+  const groupA = starters.slice(0, 5);
+  const groupB = starters.slice(5, 10);
+  // starters beyond 10 overflow to bench display alongside actual bench players
+  const bench = [...starters.slice(10), ...benchPlayers];
 
   return { groupA, groupB, bench };
 }
