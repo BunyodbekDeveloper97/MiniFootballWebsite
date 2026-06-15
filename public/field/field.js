@@ -17,8 +17,11 @@ function clean(pos) {
     gk: "goalkeeper",
     goalkeeper: "goalkeeper",
     def: "defender",
+    defender: "defender",
     mid: "midfielder",
+    midfielder: "midfielder",
     st: "striker",
+    striker: "striker",
   };
 
   return map[String(pos).toLowerCase()] || "midfielder";

@@ -79,9 +79,3 @@ loginForm.addEventListener("submit", (e) => {
   e.preventDefault();
   login();
 });
-
-document.addEventListener("keydown", (e) => {
-  if (e.key === "Enter") {
-    login();
-  }
-});
