@@ -12,11 +12,17 @@ import {
   signOut,
 } from "https://www.gstatic.com/firebasejs/12.14.0/firebase-auth.js";
 
+const ADMIN_EMAIL = "suwonfootballfederation26@gmail.com";
+
 let players = [];
 
 /* ================= AUTH ================= */
 onAuthStateChanged(auth, (user) => {
-  if (!user) location.href = "./login.html";
+  if (!user || user.email !== ADMIN_EMAIL) {
+    signOut(auth).catch(() => {});
+    location.href = "./login.html";
+    return;
+  }
   const el = document.getElementById("adminEmail");
   if (el) el.textContent = user.email;
 });
@@ -26,6 +32,9 @@ const tableBody = document.getElementById("playersTable");
 const searchInput = document.getElementById("searchInput");
 const logoutBtn = document.getElementById("logoutBtn");
 const exportBtn = document.getElementById("exportBtn");
+const playerModal = document.getElementById("playerModal");
+const modalBody = document.getElementById("modalBody");
+const closeModalBtn = document.getElementById("closeModal");
 
 /* ================= NORMALIZER ================= */
 function normalizePosition(pos) {
@@ -58,6 +67,8 @@ function normalize(p, id) {
     squadStatus: (p.squadStatus || "bench").toLowerCase(),
     captain: !!p.captain,
     avatarURL: p.avatarURL || "",
+    phone: p.phone || "",
+    message: p.message || "",
   };
 }
 
@@ -78,12 +89,10 @@ async function assignRandomCaptain() {
 function ensureSingleCaptain() {
   const captains = players.filter((p) => p.captain);
 
-  // agar 0 captain bo'lsa → random ber
   if (captains.length === 0 && players.length > 0) {
     assignRandomCaptain();
   }
 
-  // agar 2+ captain bo'lsa → reset + 1 ta qoldir
   if (captains.length > 1) {
     captains.forEach(async (p, i) => {
       if (i !== 0) {
@@ -99,7 +108,7 @@ function ensureSingleCaptain() {
 onSnapshot(collection(db, "players"), (snap) => {
   players = snap.docs.map((d) => normalize(d.data(), d.id));
 
-  ensureSingleCaptain(); // 🔥 AUTO FIX
+  ensureSingleCaptain();
 
   render(players);
   stats(players);
@@ -134,7 +143,6 @@ async function removePlayer(id) {
 
   await deleteDoc(doc(db, "players", id));
 
-  // 🔥 if captain deleted → new captain
   if (player?.captain) {
     setTimeout(() => {
       assignRandomCaptain();
@@ -142,16 +150,42 @@ async function removePlayer(id) {
   }
 }
 
+/* ================= MODAL ================= */
+function openModal(p) {
+  modalBody.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
+      <div style="text-align:center;font-size:40px;">${p.avatarURL ? `<img src="${p.avatarURL}" width="60" height="60" style="border-radius:50%">` : "👤"}</div>
+      <table style="width:100%;border-collapse:collapse;">
+        <tr><td style="padding:6px;color:#94a3b8;">Name</td><td style="padding:6px;font-weight:600;">${p.name}</td></tr>
+        <tr><td style="padding:6px;color:#94a3b8;">Position</td><td style="padding:6px;">${p.position}</td></tr>
+        <tr><td style="padding:6px;color:#94a3b8;">Age</td><td style="padding:6px;">${p.age}</td></tr>
+        <tr><td style="padding:6px;color:#94a3b8;">Status</td><td style="padding:6px;">${p.squadStatus}</td></tr>
+        <tr><td style="padding:6px;color:#94a3b8;">Captain</td><td style="padding:6px;">${p.captain ? "👑 Yes" : "No"}</td></tr>
+        ${p.phone ? `<tr><td style="padding:6px;color:#94a3b8;">Phone</td><td style="padding:6px;">${p.phone}</td></tr>` : ""}
+        ${p.message ? `<tr><td style="padding:6px;color:#94a3b8;">About</td><td style="padding:6px;">${p.message}</td></tr>` : ""}
+      </table>
+    </div>
+  `;
+  playerModal.style.display = "flex";
+}
+
+function closeModal() {
+  playerModal.style.display = "none";
+}
+
+closeModalBtn?.addEventListener("click", closeModal);
+
+playerModal?.addEventListener("click", (e) => {
+  if (e.target === playerModal) closeModal();
+});
+
 /* ================= RENDER ================= */
 function render(data) {
-  tableBody.innerHTML = "";
-
-  data.forEach((p) => {
-    const isStarter = p.squadStatus === "starter";
-
-    tableBody.innerHTML += `
-      <tr>
-
+  tableBody.innerHTML = data
+    .map((p) => {
+      const isStarter = p.squadStatus === "starter";
+      return `
+      <tr style="cursor:pointer;" data-id="${p.docId}">
         <td>
           ${
             p.avatarURL
@@ -159,11 +193,9 @@ function render(data) {
               : "👤"
           }
         </td>
-
         <td>${p.name}</td>
         <td>${p.position}</td>
         <td>${p.age}</td>
-
         <td>
           <span style="
             padding:4px 8px;
@@ -174,45 +206,51 @@ function render(data) {
             ${p.squadStatus}
           </span>
         </td>
-
         <td>${p.captain ? "👑" : "-"}</td>
-
         <td>
-          <button class="starter-btn ${isStarter ? "active" : ""}" data-id="${p.docId}">
+          <button class="starter-btn ${isStarter ? "btn-active-starter" : ""}" data-id="${p.docId}">
             Starter
           </button>
-
-          <button class="bench-btn ${!isStarter ? "active" : ""}" data-id="${p.docId}">
+          <button class="bench-btn ${!isStarter ? "btn-active-bench" : ""}" data-id="${p.docId}">
             Bench
           </button>
-
           <button class="delete-btn" data-id="${p.docId}">
             Delete
           </button>
         </td>
-
       </tr>
     `;
-  });
+    })
+    .join("");
 }
 
 /* ================= EVENTS ================= */
 tableBody.addEventListener("click", async (e) => {
   const btn = e.target.closest("button");
-  if (!btn) return;
 
-  const id = btn.dataset.id;
+  if (btn) {
+    const id = btn.dataset.id;
 
-  if (btn.classList.contains("starter-btn")) {
-    await setStarter(id);
+    if (btn.classList.contains("starter-btn")) {
+      await setStarter(id);
+      return;
+    }
+
+    if (btn.classList.contains("bench-btn")) {
+      await setBench(id);
+      return;
+    }
+
+    if (btn.classList.contains("delete-btn")) {
+      await removePlayer(id);
+      return;
+    }
   }
 
-  if (btn.classList.contains("bench-btn")) {
-    await setBench(id);
-  }
-
-  if (btn.classList.contains("delete-btn")) {
-    await removePlayer(id);
+  const row = e.target.closest("tr[data-id]");
+  if (row) {
+    const player = players.find((p) => p.docId === row.dataset.id);
+    if (player) openModal(player);
   }
 });
 
@@ -234,7 +272,7 @@ logoutBtn?.addEventListener("click", () => {
 });
 
 /* =========================================================
-   🚀 PDF EXPORT (UNCHANGED + SAFE)
+   🚀 PDF EXPORT
 ========================================================= */
 exportBtn?.addEventListener("click", () => {
   const { jsPDF } = window.jspdf;
